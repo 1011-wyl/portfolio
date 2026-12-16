@@ -118,6 +118,9 @@ function Projects(): JSX.Element {
       if (!pixels) return;
 
       if (!horizontal) {
+        // Let the page scroll past either end of the showcase.
+        const current = wrap(Math.round(target), repos.length);
+        if ((pixels > 0 && current === repos.length - 1) || (pixels < 0 && current === 0)) return;
         const bounds = stage.getBoundingClientRect();
         if (bounds.top > window.innerHeight * 0.28 || bounds.bottom < window.innerHeight * 0.72) return;
 
@@ -133,9 +136,17 @@ function Projects(): JSX.Element {
       if (!pixels) return;
 
       event.preventDefault();
-      moveTo(target + pixels / wheelPixelsPerProject);
+      let next = target + pixels / wheelPixelsPerProject;
+      if (!horizontal) {
+        const first = Math.floor(Math.round(target) / repos.length) * repos.length;
+        next = Math.max(first, Math.min(next, first + repos.length - 1));
+      }
+      moveTo(next);
       window.clearTimeout(wheelTimer);
-      wheelTimer = window.setTimeout(() => moveTo(Math.round(target)), wheelSettleDelay);
+      wheelTimer = window.setTimeout(() => {
+        const snap = horizontal ? Math.round : pixels > 0 ? Math.ceil : Math.floor;
+        moveTo(snap(target));
+      }, wheelSettleDelay);
     }
 
     function selectSlot(slot: number) {

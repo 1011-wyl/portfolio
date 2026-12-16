@@ -1,0 +1,140 @@
+.portfolio-profile {
+  --accent: #b7cddd;
+  --muted: #a4b2be;
+  --line: #2b3035;
+  --inset: clamp(22px, 3vw, 38px);
+  --metric: 132px;
+  width: min(920px, 100% - 40px);
+  margin-inline: auto;
+  padding-block: clamp(24px, 4vw, 56px) clamp(48px, 6vw, 90px);
+}
+
+.portfolio-profile h2 {
+  font-size: clamp(1.6rem, 3vw, 2rem);
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.case-list, #about {
+  background: rgba(14, 16, 18, .94);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  overflow: hidden;
+}
+
+.portfolio-profile details { scroll-margin-top: 20px; }
+.case + .case { border-top: 1px solid var(--line); }
+.portfolio-profile summary {
+  display: grid;
+  grid-template-columns: var(--metric) 1fr auto;
+  align-items: center;
+  gap: var(--inset);
+  padding: 28px var(--inset);
+  cursor: pointer;
+  list-style: none;
+  transition: background-color .18s;
+}
+
+.portfolio-profile summary::-webkit-details-marker { display: none; }
+.portfolio-profile summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
+.portfolio-profile summary:hover, .portfolio-profile details[open] summary { background: #161b20; }
+
+.case-metric {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding-right: var(--inset);
+  border-right: 1px solid var(--line);
+  color: var(--accent);
+  font-size: .81rem;
+}
+
+.case-metric strong {
+  font-size: 2.5rem;
+  font-weight: 750;
+  letter-spacing: -.04em;
+  line-height: 1.1;
+}
+
+.case-copy { display: grid; gap: 5px; }
+.case-title { font-size: 1.16rem; font-weight: 700; line-height: 1.5; }
+.case-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 18px;
+  color: var(--muted);
+  font-size: .81rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.case-insight { color: #d4cfc6; margin-top: 5px; font-size: .94rem; }
+.profile-toggle {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #414b53;
+  border-radius: 50%;
+  color: var(--accent);
+}
+
+.profile-toggle::before, .profile-toggle::after {
+  content: "";
+  grid-area: 1 / 1;
+  width: 12px;
+  height: 1.5px;
+  background: currentColor;
+}
+
+.profile-toggle::after { transform: rotate(90deg); transition: transform .18s; }
+.portfolio-profile details[open] .profile-toggle::after { transform: none; }
+.portfolio-profile summary:hover .profile-toggle { background: var(--accent); color: #101317; }
+
+.profile-detail {
+  margin: 24px var(--inset) 32px;
+  color: #c7c4bd;
+  line-height: 1.85;
+  font-size: .92rem;
+}
+
+.profile-detail h3 { margin: 18px 0 4px; font-weight: 650; color: var(--accent); }
+@media (min-width: 761px) {
+  .case .profile-detail {
+    display: grid;
+    grid-template-columns: var(--metric) 1fr;
+    gap: 16px var(--inset);
+  }
+  .case .profile-detail h3 { margin: 0; text-align: right; }
+  .case-links { grid-column: 2; }
+  #about .profile-detail { margin-left: calc(var(--inset) * 2 + var(--metric)); }
+}
+.case-links { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: 16px; }
+.case-links a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--accent); }
+.case-links a:hover { text-decoration: underline; text-underline-offset: .3em; }
+
+#about { margin-top: 18px; }
+#about summary { padding-block: 20px; }
+#about .case-title { text-align: center; padding-right: var(--inset); }
+.profile-school { color: #c7c4bd; font-size: .94rem; }
+
+@media (max-width: 760px) {
+  .portfolio-profile { --inset: 20px; width: calc(100% - 28px); }
+  .portfolio-profile h2 { margin-bottom: 22px; }
+  .portfolio-profile summary {
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    padding-block: 20px;
+  }
+  .case-metric { display: flex; align-items: center; border: none; padding: 0; }
+  .case-metric strong { font-size: 1.5rem; }
+  .case-metric strong::after { content: ' 个'; font-size: .81rem; font-weight: 400; }
+  .profile-toggle { grid-area: 1 / 2; width: 28px; height: 28px; }
+  .case-copy, .profile-school { grid-column: 1 / -1; }
+  .case-title { font-size: 1.04rem; }
+  .case-meta { gap: 2px 12px; font-size: .78rem; }
+  .profile-detail { margin: 18px var(--inset) 24px; }
+  .case-insight, .profile-school, .profile-detail { font-size: .89rem; }
+  #about .case-title { text-align: left; }
+}

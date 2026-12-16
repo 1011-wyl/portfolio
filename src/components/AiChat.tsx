@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { Box, Typography, IconButton, TextField, CircularProgress } from '@mui/material';
+import { Box, Typography, Button, IconButton, TextField, CircularProgress } from '@mui/material';
 import SendIcon from '@mui/icons-material/Send';
+import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import { QUICK_PROMPTS, answerFor } from '../data/productChat';
 
 interface Message {
@@ -13,6 +14,7 @@ function AiChat(): JSX.Element {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     if (listRef.current) {
@@ -67,23 +69,40 @@ function AiChat(): JSX.Element {
     <Box
       component="section"
       id="ai-chat"
+      aria-labelledby="chat-heading"
       sx={{
-        minHeight: '100vh',
-        display: 'flex',
-        alignItems: 'center',
+        display: 'grid',
+        gridTemplateColumns: 'minmax(0, 800px)',
         justifyContent: 'center',
+        gap: 3,
         py: { xs: 2, sm: 3 },
         px: { xs: 1.5, sm: 3 },
         position: 'relative',
       }}
     >
-      <Box
-        className="reveal"
+      <Button
+        variant="contained"
+        endIcon={<KeyboardArrowDownIcon />}
+        aria-controls="chat-question"
+        disabled={loading}
+        onClick={() => {
+          inputRef.current?.focus({ preventScroll: true });
+          inputRef.current?.scrollIntoView({ block: 'nearest' });
+        }}
         sx={{
-          width: '100%',
-          maxWidth: 800,
-          height: { xs: 'calc(100vh - 64px)', sm: 'calc(100vh - 48px)' },
-          maxHeight: { xs: 'calc(100vh - 64px)', sm: 'calc(100vh - 48px)' },
+          justifySelf: 'start',
+          px: { xs: 2, sm: 3.5 }, minHeight: 46, fontFamily: 'inherit',
+          whiteSpace: 'nowrap', fontSize: { xs: '.875rem', sm: '.95rem' },
+          bgcolor: '#a8becf', color: '#0a0a0a',
+          '&:hover': { bgcolor: '#bed0de' },
+          '&:focus-visible': { outline: '2px solid #b7cddd', outlineOffset: 4 },
+        }}
+      >
+        和 AI 聊聊
+      </Button>
+      <Box
+        sx={{
+          height: { xs: 'clamp(480px, 100svh - 110px, 720px)', sm: 'clamp(440px, 100svh - 120px, 660px)' },
           display: 'flex',
           flexDirection: 'column',
           borderRadius: 3,
@@ -118,6 +137,8 @@ function AiChat(): JSX.Element {
             PROJECT Q&A
           </Typography>
           <Typography
+            component="h2"
+            id="chat-heading"
             sx={{
               fontSize: { xs: '0.95rem', sm: '1.05rem' },
               fontWeight: 700,
@@ -157,7 +178,7 @@ function AiChat(): JSX.Element {
                 flexDirection: 'column',
                 alignItems: 'center',
                 justifyContent: 'center',
-                gap: 5,
+                gap: { xs: 3, sm: 5 },
               }}
             >
               {/* Greeting */}
@@ -176,7 +197,7 @@ function AiChat(): JSX.Element {
                 <Typography
                   sx={{
                     fontSize: { xs: '0.82rem', sm: '0.88rem' },
-                    color: 'rgba(255,255,255,0.3)',
+                    color: '#abaeb3',
                     lineHeight: 1.6,
                   }}
                 >
@@ -238,7 +259,7 @@ function AiChat(): JSX.Element {
                     <Typography
                       sx={{
                         fontSize: '0.8rem',
-                        color: 'rgba(255,255,255,0.55)',
+                        color: '#c2c7cc',
                         fontWeight: 500,
                         textAlign: 'left',
                         lineHeight: 1.4,
@@ -385,7 +406,9 @@ function AiChat(): JSX.Element {
           }}
         >
           <TextField
-            inputProps={{ 'aria-label': '输入项目问题' }}
+            id="chat-question"
+            inputRef={inputRef}
+            inputProps={{ 'aria-label': '输入项目问题', style: { scrollMarginBottom: 28 } }}
             fullWidth
             multiline
             maxRows={3}
@@ -407,7 +430,7 @@ function AiChat(): JSX.Element {
                 border: '1px solid rgba(143,164,184,0.1)',
                 '&::placeholder': { color: 'rgba(255,255,255,0.25)' },
                 '&:focus-within': {
-                  borderColor: 'rgba(143,164,184,0.25)',
+                  borderColor: '#a8becf',
                 },
               },
             }}

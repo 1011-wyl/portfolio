@@ -1,5 +1,5 @@
 .projects-section {
-  margin-block: clamp(2rem, 5vw, 5rem);
+  margin-bottom: clamp(2rem, 5vw, 5rem);
 }
 
 .projects-showcase {
