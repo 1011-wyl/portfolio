@@ -101,7 +101,7 @@ export const productDocuments: ProductDocumentItem[] = [
     category: 'research',
     categoryLabel: '竞品调研',
     title: '月下疑局 · 竞品调研报告',
-    spineTitle: '月下疑局 竞品调研报告',
+    spineTitle: '月下疑局 竞品调研',
     projectName: '月下疑局 · AI 语音狼人杀',
     fileName: '月下疑局-竞品调研报告.pdf',
     url: './prds/moonlit-competitive-research.pdf',

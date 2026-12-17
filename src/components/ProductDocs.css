@@ -253,6 +253,7 @@
 
 .shelf-book-title {
   writing-mode: vertical-rl;
+  white-space: nowrap;
   text-orientation: mixed;
   font-size: 0.88rem;
   font-weight: 600;
@@ -500,6 +501,11 @@
   .shelf-book {
     width: calc(var(--book-thickness, 54px) * 0.86);
     height: calc(var(--book-height, 250px) * 0.88);
+  }
+
+  .shelf-book-title {
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
   }
 
   .book-desk-content {
