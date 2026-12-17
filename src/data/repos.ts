@@ -1,3 +1,5 @@
+import psychologyCoverImg from '../assets/images/psychology_mobile_ui_1797410162182.jpg';
+
 export interface Repo {
   name: string;
   displayName: string;
@@ -104,6 +106,8 @@ export const repos: Repo[] = [
     techStack: ['Spring Boot', 'Vue 2', 'MyBatis', 'MySQL', 'JWT'],
     icon: '◎',
     gradient: 'linear-gradient(135deg, #0e2422, #275e57)',
+    image: psychologyCoverImg,
+    imageAlt: '心理咨询与诊断平台手机展示：心理评估、咨询预约进度与敏感评估报告查看',
   },
 ];
 

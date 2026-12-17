@@ -4,33 +4,73 @@
   --line: #2b3035;
   --inset: clamp(22px, 3vw, 38px);
   --metric: 132px;
-  width: min(920px, 100% - 40px);
+  width: min(920px, 100% - 32px);
   margin-inline: auto;
-  padding-block: clamp(24px, 4vw, 56px) clamp(48px, 6vw, 90px);
+  padding-block: clamp(24px, 4vw, 48px) clamp(40px, 6vw, 72px);
+}
+
+.cases-header-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
 }
 
 .portfolio-profile h2 {
   font-size: clamp(1.6rem, 3vw, 2rem);
   font-weight: 700;
-  text-align: center;
-  margin-bottom: 32px;
+  text-align: left;
+  margin: 0 0 6px;
+}
+
+.cases-subtitle {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+
+.cases-toggle-all {
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid rgba(143, 164, 184, 0.22);
+  border-radius: 8px;
+  background: rgba(143, 164, 184, 0.05);
+  color: #d4cfc6;
+  font-size: 0.82rem;
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.cases-toggle-all:hover {
+  background: rgba(143, 164, 184, 0.12);
+  border-color: rgba(168, 190, 207, 0.45);
+  color: #fff;
+}
+
+.cases-toggle-all:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .case-list, #about {
   background: rgba(14, 16, 18, .94);
   border: 1px solid var(--line);
-  border-radius: 22px;
+  border-radius: 18px;
   overflow: hidden;
 }
 
-.portfolio-profile details { scroll-margin-top: 20px; }
+.portfolio-profile details { scroll-margin-top: 84px; }
 .case + .case { border-top: 1px solid var(--line); }
 .portfolio-profile summary {
   display: grid;
   grid-template-columns: var(--metric) 1fr auto;
   align-items: center;
   gap: var(--inset);
-  padding: 28px var(--inset);
+  padding: 26px var(--inset);
   cursor: pointer;
   list-style: none;
   transition: background-color .18s;
@@ -48,17 +88,18 @@
   border-right: 1px solid var(--line);
   color: var(--accent);
   font-size: .81rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .case-metric strong {
-  font-size: 2.5rem;
+  font-size: 2.35rem;
   font-weight: 750;
   letter-spacing: -.04em;
   line-height: 1.1;
 }
 
 .case-copy { display: grid; gap: 5px; }
-.case-title { font-size: 1.16rem; font-weight: 700; line-height: 1.5; }
+.case-title { font-size: 1.14rem; font-weight: 700; line-height: 1.5; }
 .case-meta {
   display: flex;
   flex-wrap: wrap;
@@ -69,7 +110,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.case-insight { color: #d4cfc6; margin-top: 5px; font-size: .94rem; }
+.case-insight { color: #d4cfc6; margin-top: 4px; font-size: .94rem; }
 .profile-toggle {
   width: 32px;
   height: 32px;
@@ -93,7 +134,7 @@
 .portfolio-profile summary:hover .profile-toggle { background: var(--accent); color: #101317; }
 
 .profile-detail {
-  margin: 24px var(--inset) 32px;
+  margin: 22px var(--inset) 30px;
   color: #c7c4bd;
   line-height: 1.85;
   font-size: .92rem;
@@ -110,9 +151,24 @@
   .case-links { grid-column: 2; }
   #about .profile-detail { margin-left: calc(var(--inset) * 2 + var(--metric)); }
 }
-.case-links { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: 16px; }
-.case-links a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--accent); }
-.case-links a:hover { text-decoration: underline; text-underline-offset: .3em; }
+.case-links { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 12px; }
+.case-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(183, 205, 221, 0.22);
+  color: var(--accent);
+  font-size: 0.85rem;
+  text-decoration: none;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+.case-links a:hover {
+  background: rgba(183, 205, 221, 0.1);
+  border-color: rgba(183, 205, 221, 0.45);
+}
 
 #about { margin-top: 18px; }
 #about summary { padding-block: 20px; }
@@ -120,8 +176,8 @@
 .profile-school { color: #c7c4bd; font-size: .94rem; }
 
 @media (max-width: 760px) {
-  .portfolio-profile { --inset: 20px; width: calc(100% - 28px); }
-  .portfolio-profile h2 { margin-bottom: 22px; }
+  .portfolio-profile { --inset: 20px; width: calc(100% - 24px); }
+  .cases-header-row { align-items: flex-start; flex-direction: column; margin-bottom: 18px; }
   .portfolio-profile summary {
     grid-template-columns: 1fr auto;
     gap: 10px;

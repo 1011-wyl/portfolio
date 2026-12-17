@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { Box, Typography, Button, IconButton, TextField, CircularProgress } from '@mui/material';
 import SendIcon from '@mui/icons-material/Send';
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
+import RestartAltIcon from '@mui/icons-material/RestartAlt';
 import { QUICK_PROMPTS, answerFor } from '../data/productChat';
 
 interface Message {
@@ -35,7 +35,7 @@ function AiChat(): JSX.Element {
 
     try {
       const answer = answerFor(trimmed);
-      await new Promise((resolve) => setTimeout(resolve, 320));
+      await new Promise((resolve) => setTimeout(resolve, 260));
       for (let end = 4; end < answer.length + 4; end += 4) {
         const content = answer.slice(0, end);
         setMessages((prev) => {
@@ -46,7 +46,7 @@ function AiChat(): JSX.Element {
           }
           return updated;
         });
-        await new Promise((resolve) => setTimeout(resolve, 14));
+        await new Promise((resolve) => setTimeout(resolve, 12));
       }
     } catch {
       setMessages((prev) => [
@@ -57,6 +57,13 @@ function AiChat(): JSX.Element {
       setLoading(false);
     }
   }, [input, loading]);
+
+  const handleReset = () => {
+    if (loading) return;
+    setMessages([]);
+    setInput('');
+    inputRef.current?.focus();
+  };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && !e.shiftKey) {
@@ -72,44 +79,24 @@ function AiChat(): JSX.Element {
       aria-labelledby="chat-heading"
       sx={{
         display: 'grid',
-        gridTemplateColumns: 'minmax(0, 800px)',
+        gridTemplateColumns: 'minmax(0, 840px)',
         justifyContent: 'center',
-        gap: 3,
-        py: { xs: 2, sm: 3 },
+        gap: 2.5,
+        py: { xs: 3, sm: 5 },
         px: { xs: 1.5, sm: 3 },
         position: 'relative',
       }}
     >
-      <Button
-        variant="contained"
-        endIcon={<KeyboardArrowDownIcon />}
-        aria-controls="chat-question"
-        disabled={loading}
-        onClick={() => {
-          inputRef.current?.focus({ preventScroll: true });
-          inputRef.current?.scrollIntoView({ block: 'nearest' });
-        }}
-        sx={{
-          justifySelf: 'start',
-          px: { xs: 2, sm: 3.5 }, minHeight: 46, fontFamily: 'inherit',
-          whiteSpace: 'nowrap', fontSize: { xs: '.875rem', sm: '.95rem' },
-          bgcolor: '#a8becf', color: '#0a0a0a',
-          '&:hover': { bgcolor: '#bed0de' },
-          '&:focus-visible': { outline: '2px solid #b7cddd', outlineOffset: 4 },
-        }}
-      >
-        和 AI 聊聊
-      </Button>
       <Box
         sx={{
-          height: { xs: 'clamp(480px, 100svh - 110px, 720px)', sm: 'clamp(440px, 100svh - 120px, 660px)' },
+          height: { xs: 'clamp(460px, 85svh, 640px)', sm: 'clamp(460px, 72svh, 620px)' },
           display: 'flex',
           flexDirection: 'column',
           borderRadius: 3,
-          backgroundColor: 'rgba(143,164,184,0.03)',
+          backgroundColor: 'rgba(14, 16, 18, 0.92)',
           backdropFilter: 'blur(16px)',
           WebkitBackdropFilter: 'blur(16px)',
-          border: '1px solid rgba(143,164,184,0.08)',
+          border: '1px solid #2b3035',
           overflow: 'hidden',
         }}
       >
@@ -117,37 +104,54 @@ function AiChat(): JSX.Element {
         <Box
           sx={{
             px: { xs: 2.5, sm: 3.5 },
-            py: 1.8,
-            borderBottom: '1px solid rgba(143,164,184,0.08)',
+            py: 1.6,
+            borderBottom: '1px solid rgba(143,164,184,0.1)',
             display: 'flex',
             alignItems: 'center',
-            gap: 1.2,
+            justifyContent: 'space-between',
+            gap: 2,
             flexShrink: 0,
           }}
         >
-          <Typography
-            sx={{
-              fontFamily: '"SF Mono", "Fira Code", monospace',
-              fontSize: '0.75rem',
-              color: '#8ba8c0',
-              letterSpacing: '0.12em',
-              fontWeight: 600,
-            }}
-          >
-            PROJECT Q&A
-          </Typography>
-          <Typography
-            component="h2"
-            id="chat-heading"
-            sx={{
-              fontSize: { xs: '0.95rem', sm: '1.05rem' },
-              fontWeight: 700,
-              color: '#e8e0d0',
-              lineHeight: 1.3,
-            }}
-          >
-            项目问答
-          </Typography>
+          <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1.5, flexWrap: 'wrap' }}>
+            <Typography
+              component="h2"
+              id="chat-heading"
+              sx={{
+                fontSize: { xs: '1rem', sm: '1.1rem' },
+                fontWeight: 700,
+                color: '#e8e0d0',
+                lineHeight: 1.3,
+              }}
+            >
+              项目与面试问答
+            </Typography>
+            <Typography sx={{ fontSize: '0.78rem', color: '#9aa7b4' }}>
+              基于简历的本地预设问答
+            </Typography>
+          </Box>
+          {messages.length > 0 && (
+            <Button
+              size="small"
+              startIcon={<RestartAltIcon sx={{ fontSize: 16 }} />}
+              onClick={handleReset}
+              disabled={loading}
+              sx={{
+                minHeight: 32,
+                px: 1.4,
+                fontSize: '0.76rem',
+                fontFamily: 'inherit',
+                color: '#b4c8da',
+                border: '1px solid rgba(143,164,184,0.2)',
+                borderRadius: '8px',
+                whiteSpace: 'nowrap',
+                flexShrink: 0,
+                '&:hover': { bgcolor: 'rgba(143,164,184,0.1)', borderColor: 'rgba(143,164,184,0.38)' },
+              }}
+            >
+              重置对话
+            </Button>
+          )}
         </Box>
 
         {/* Messages */}
@@ -157,7 +161,7 @@ function AiChat(): JSX.Element {
             flex: 1,
             overflowY: 'auto',
             px: { xs: 2.5, sm: 3.5 },
-            py: 2,
+            py: 2.5,
             display: 'flex',
             flexDirection: 'column',
             gap: 2,
@@ -169,7 +173,6 @@ function AiChat(): JSX.Element {
             },
           }}
         >
-          {/* Empty state — clean welcome */}
           {messages.length === 0 && (
             <Box
               sx={{
@@ -178,95 +181,79 @@ function AiChat(): JSX.Element {
                 flexDirection: 'column',
                 alignItems: 'center',
                 justifyContent: 'center',
-                gap: { xs: 3, sm: 5 },
+                gap: { xs: 2.5, sm: 3.5 },
               }}
             >
-              {/* Greeting */}
-              <Box sx={{ textAlign: 'center' }}>
+              <Box sx={{ textAlign: 'center', maxWidth: 460 }}>
                 <Typography
                   sx={{
-                    fontSize: { xs: '1.5rem', sm: '1.8rem' },
+                    fontSize: { xs: '1.35rem', sm: '1.6rem' },
                     fontWeight: 700,
                     color: '#e8e0d0',
-                    mb: 1,
+                    mb: 0.8,
                     letterSpacing: '-0.01em',
+                    textWrap: 'balance',
                   }}
                 >
-                  聊聊我的产品实践
+                  快速了解我的产品思考
                 </Typography>
                 <Typography
                   sx={{
-                    fontSize: { xs: '0.82rem', sm: '0.88rem' },
-                    color: '#abaeb3',
-                    lineHeight: 1.6,
+                    fontSize: { xs: '0.84rem', sm: '0.88rem' },
+                    color: '#a4b2be',
+                    lineHeight: 1.65,
                   }}
                 >
-                  关于产品决策、实习职责、质量与成本
+                  点击下方常见面试问题，或输入关键词了解实习职责、需求决策、质量验证与技术背景
                 </Typography>
-                <Typography sx={{ fontSize: ".72rem", color: "text.secondary", mt: 1 }}>基于简历的预设问答 · 输入仅在当前页面处理</Typography>
               </Box>
 
-              {/* Prompt cards — 2-column grid, clearly interactive */}
+              {/* Prompt cards — clean accessible buttons without decorative dots */}
               <Box
                 sx={{
                   display: 'grid',
                   gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
-                  gap: 1.5,
+                  gap: 1.25,
                   width: '100%',
-                  maxWidth: 480,
+                  maxWidth: 540,
                 }}
               >
                 {QUICK_PROMPTS.map((qp) => (
                   <Box
                     key={qp.label}
                     component="button"
+                    type="button"
                     onClick={() => !loading && sendMessage(qp.prompt)}
                     disabled={loading}
                     sx={{
                       all: 'unset',
                       boxSizing: 'border-box',
                       display: 'flex',
-                      alignItems: 'center',
-                      gap: 1,
+                      flexDirection: 'column',
+                      alignItems: 'flex-start',
+                      gap: 0.3,
                       px: 2,
-                      py: 1.5,
-                      borderRadius: 2,
-                      border: '1px solid rgba(143,164,184,0.10)',
-                      backgroundColor: 'rgba(143,164,184,0.03)',
+                      py: 1.3,
+                      minHeight: 44,
+                      borderRadius: '10px',
+                      border: '1px solid rgba(143,164,184,0.14)',
+                      backgroundColor: 'rgba(143,164,184,0.04)',
                       cursor: loading ? 'default' : 'pointer',
-                      transition: 'all 0.2s ease',
-                      opacity: loading ? 0.4 : 1,
+                      transition: 'background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease',
+                      opacity: loading ? 0.45 : 1,
                       '&:hover': {
-                        backgroundColor: 'rgba(143,164,184,0.08)',
-                        borderColor: 'rgba(143,164,184,0.22)',
+                        backgroundColor: 'rgba(143,164,184,0.1)',
+                        borderColor: 'rgba(168,190,207,0.35)',
                         transform: 'translateY(-1px)',
                       },
-                      '&:active': {
-                        transform: 'translateY(0)',
-                      },
+                      '&:focus-visible': { outline: '2px solid #b7cddd', outlineOffset: 2 },
                     }}
                   >
-                    <Box
-                      sx={{
-                        width: 6,
-                        height: 6,
-                        borderRadius: '50%',
-                        backgroundColor: '#8ba8c0',
-                        opacity: 0.5,
-                        flexShrink: 0,
-                      }}
-                    />
-                    <Typography
-                      sx={{
-                        fontSize: '0.8rem',
-                        color: '#c2c7cc',
-                        fontWeight: 500,
-                        textAlign: 'left',
-                        lineHeight: 1.4,
-                        '&:hover': { color: '#e8e0d0' },
-                      }}
-                    >
+                    <Typography sx={{ fontSize: '0.84rem', color: '#e8e0d0', fontWeight: 600, lineHeight: 1.4 }}>
                       {qp.label}
+                    </Typography>
+                    <Typography sx={{ fontSize: '0.75rem', color: '#9aa7b4', lineHeight: 1.35 }}>
+                      {qp.prompt}
                     </Typography>
                   </Box>
                 ))}
@@ -274,47 +261,45 @@ function AiChat(): JSX.Element {
             </Box>
           )}
 
-          {/* Chat messages */}
           {messages.map((msg, i) => (
             <Box
               key={i}
               sx={{
                 alignSelf: msg.role === 'user' ? 'flex-end' : 'flex-start',
-                maxWidth: { xs: '88%', sm: '75%' },
-                animation: 'fadeInUp 0.3s ease-out',
+                maxWidth: { xs: '88%', sm: '78%' },
+                animation: 'fadeInUp 0.25s ease-out',
               }}
             >
               <Typography
                 sx={{
-                  fontSize: '0.68rem',
-                  color: msg.role === 'user' ? 'rgba(143,164,184,0.55)' : 'rgba(143,164,184,0.45)',
+                  fontSize: '0.72rem',
+                  color: msg.role === 'user' ? '#9cb2c6' : '#8e9aa6',
                   mb: 0.4,
                   fontWeight: 600,
-                  letterSpacing: '0.03em',
                 }}
               >
-                {msg.role === 'user' ? '你' : 'AI'}
+                {msg.role === 'user' ? '你的提问' : '简历问答'}
               </Typography>
               <Box
                 sx={{
                   px: 2,
-                  py: 1.2,
-                  borderRadius: msg.role === 'user' ? '14px 14px 4px 14px' : '14px 14px 14px 4px',
+                  py: 1.25,
+                  borderRadius: msg.role === 'user' ? '12px 12px 4px 12px' : '12px 12px 12px 4px',
                   backgroundColor:
                     msg.role === 'user'
-                      ? 'rgba(143,164,184,0.12)'
-                      : 'rgba(255,255,255,0.05)',
+                      ? 'rgba(168,190,207,0.14)'
+                      : 'rgba(255,255,255,0.04)',
                   border: '1px solid',
                   borderColor: msg.role === 'user'
-                    ? 'rgba(143,164,184,0.15)'
-                    : 'rgba(255,255,255,0.06)',
+                    ? 'rgba(168,190,207,0.22)'
+                    : 'rgba(255,255,255,0.08)',
                 }}
               >
                 <Typography
                   sx={{
-                    color: msg.role === 'user' ? '#d0d8e0' : '#c0c8d0',
-                    fontSize: { xs: '0.82rem', sm: '0.87rem' },
-                    lineHeight: 1.7,
+                    color: msg.role === 'user' ? '#eef2f6' : '#d4cfc6',
+                    fontSize: { xs: '0.85rem', sm: '0.9rem' },
+                    lineHeight: 1.75,
                     whiteSpace: 'pre-wrap',
                     wordBreak: 'break-word',
                   }}
@@ -332,7 +317,7 @@ function AiChat(): JSX.Element {
                             width: 5,
                             height: 5,
                             borderRadius: '50%',
-                            backgroundColor: 'rgba(143,164,184,0.6)',
+                            backgroundColor: 'rgba(143,164,184,0.65)',
                             display: 'inline-block',
                           }}
                         />
@@ -345,15 +330,15 @@ function AiChat(): JSX.Element {
           ))}
         </Box>
 
-        {/* Persistent quick prompts — only show after messages exist */}
+        {/* Persistent quick prompts after messages exist */}
         {messages.length > 0 && (
           <Box
             sx={{
               px: { xs: 2, sm: 2.5 },
               py: 1,
-              borderTop: '1px solid rgba(143,164,184,0.06)',
+              borderTop: '1px solid rgba(143,164,184,0.08)',
               display: 'flex',
-              gap: 0.6,
+              gap: 0.75,
               overflowX: 'auto',
               flexShrink: 0,
               '&::-webkit-scrollbar': { display: 'none' },
@@ -363,27 +348,33 @@ function AiChat(): JSX.Element {
             {QUICK_PROMPTS.map((qp) => (
               <Box
                 key={qp.label}
+                component="button"
+                type="button"
+                disabled={loading}
                 onClick={() => !loading && sendMessage(qp.prompt)}
                 sx={{
+                  all: 'unset',
+                  boxSizing: 'border-box',
                   px: 1.5,
-                  py: 0.5,
-                  borderRadius: '16px',
-                  border: '1px solid rgba(143,164,184,0.12)',
+                  minHeight: 34,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  borderRadius: '8px',
+                  border: '1px solid rgba(143,164,184,0.16)',
                   backgroundColor: 'rgba(143,164,184,0.05)',
-                  color: 'rgba(200,208,216,0.55)',
-                  fontSize: '0.72rem',
+                  color: '#c2c7cc',
+                  fontSize: '0.76rem',
                   cursor: loading ? 'default' : 'pointer',
-                  transition: 'all 0.2s ease',
-                  lineHeight: 1.4,
-                  userSelect: 'none',
+                  transition: 'all 0.16s ease',
                   whiteSpace: 'nowrap',
                   flexShrink: 0,
-                  opacity: loading ? 0.4 : 1,
+                  opacity: loading ? 0.45 : 1,
                   '&:hover': {
-                    backgroundColor: 'rgba(143,164,184,0.1)',
-                    borderColor: 'rgba(143,164,184,0.25)',
-                    color: '#e8e0d0',
+                    backgroundColor: 'rgba(143,164,184,0.12)',
+                    borderColor: 'rgba(168,190,207,0.35)',
+                    color: '#fff',
                   },
+                  '&:focus-visible': { outline: '2px solid #b7cddd', outlineOffset: 2 },
                 }}
               >
                 {qp.label}
@@ -396,12 +387,12 @@ function AiChat(): JSX.Element {
         <Box
           sx={{
             px: { xs: 2, sm: 2.5 },
-            py: 1.2,
-            borderTop: '1px solid rgba(143,164,184,0.06)',
+            py: 1.25,
+            borderTop: '1px solid rgba(143,164,184,0.08)',
             display: 'flex',
             gap: 1,
             alignItems: 'flex-end',
-            backgroundColor: 'rgba(10,10,10,0.4)',
+            backgroundColor: 'rgba(10,10,10,0.45)',
             flexShrink: 0,
           }}
         >
@@ -412,7 +403,7 @@ function AiChat(): JSX.Element {
             fullWidth
             multiline
             maxRows={3}
-            placeholder="输入你想了解的内容…"
+            placeholder="输入想了解的关键词，例如：OmniStream、月下疑局、成本控制、集美大学…"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
@@ -421,14 +412,14 @@ function AiChat(): JSX.Element {
             InputProps={{
               disableUnderline: true,
               sx: {
-                color: '#e0e4e8',
-                fontSize: '0.85rem',
+                color: '#e8e0d0',
+                fontSize: '0.88rem',
                 backgroundColor: 'rgba(143,164,184,0.06)',
-                borderRadius: 2,
+                borderRadius: '8px',
                 px: 1.5,
-                py: 0.8,
-                border: '1px solid rgba(143,164,184,0.1)',
-                '&::placeholder': { color: 'rgba(255,255,255,0.25)' },
+                py: 0.9,
+                border: '1px solid rgba(143,164,184,0.14)',
+                '&::placeholder': { color: 'rgba(255,255,255,0.3)' },
                 '&:focus-within': {
                   borderColor: '#a8becf',
                 },
@@ -437,7 +428,7 @@ function AiChat(): JSX.Element {
             sx={{
               '& .MuiInputBase-root': {
                 backgroundColor: 'rgba(143,164,184,0.06)',
-                borderRadius: 2,
+                borderRadius: '8px',
               },
             }}
           />
@@ -446,26 +437,22 @@ function AiChat(): JSX.Element {
             onClick={() => sendMessage()}
             disabled={loading || !input.trim()}
             sx={{
-              width: 38,
-              height: 38,
-              border: '1px solid rgba(143,164,184,0.18)',
+              width: 40,
+              height: 40,
+              border: '1px solid rgba(143,164,184,0.22)',
               backgroundColor: loading || !input.trim()
                 ? 'rgba(10,10,10,0.25)'
-                : 'rgba(10,10,10,0.55)',
-              backdropFilter: 'blur(12px)',
-              WebkitBackdropFilter: 'blur(12px)',
-              color: input.trim() ? '#c8d8e8' : 'rgba(200,216,232,0.22)',
+                : '#a8becf',
+              color: input.trim() ? '#0a0a0a' : 'rgba(200,216,232,0.28)',
               '&:hover': {
-                backgroundColor: 'rgba(10,10,10,0.80)',
-                borderColor: '#8ba8c0',
-                color: '#fff',
+                backgroundColor: input.trim() ? '#c2d4e2' : 'rgba(10,10,10,0.5)',
               },
               '&.Mui-disabled': {
                 backgroundColor: 'rgba(10,10,10,0.25)',
-                borderColor: 'rgba(143,164,184,0.06)',
-                color: 'rgba(200,216,232,0.1)',
+                borderColor: 'rgba(143,164,184,0.08)',
+                color: 'rgba(200,216,232,0.18)',
               },
-              transition: 'all 0.2s',
+              transition: 'all 0.16s ease',
               flexShrink: 0,
             }}
           >

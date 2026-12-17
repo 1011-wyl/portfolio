@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Tab, Tabs } from '@mui/material';
+import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
 import GitHubIcon from '@mui/icons-material/GitHub';
 import LaunchIcon from '@mui/icons-material/Launch';
@@ -25,12 +27,17 @@ function distanceAroundRail(slot: number, position: number): number {
 
 function Projects(): JSX.Element {
   const stageRef = useRef<HTMLDivElement>(null);
+  const selectSlotRef = useRef<(slot: number) => void>(() => {});
+  const stepSlotRef = useRef<(delta: number) => void>(() => {});
   const [activeSlot, setActiveSlot] = useState(0);
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const [prdDialog, setPrdDialog] = useState<{
     project: Repo;
     open: boolean;
     selected: ProjectDocument;
   } | null>(null);
+
+  const activeRepoIndex = activeSlot % repos.length;
   const project = railProjects[activeSlot];
   const [title, subtitle] = project.displayName.split(' · ');
   const activeDocument = prdDialog?.selected ?? 'prd';
@@ -155,17 +162,27 @@ function Projects(): JSX.Element {
       moveTo(anchor + distanceAroundRail(slot, anchor));
     }
 
+    function stepSlot(delta: number) {
+      window.clearTimeout(wheelTimer);
+      const anchor = Math.round(target);
+      moveTo(anchor + delta);
+    }
+
+    selectSlotRef.current = selectSlot;
+    stepSlotRef.current = stepSlot;
+
     function handleKey(event: KeyboardEvent) {
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       const step = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1
         : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 0;
       if (!step) return;
       event.preventDefault();
-      selectSlot(wrap(Math.round(target) + step, railProjects.length));
+      stepSlot(step);
     }
 
     function handlePointerDown(event: PointerEvent) {
       if (!event.isPrimary || event.button !== 0) return;
+      if (event.target instanceof Element && event.target.closest('.projects-stage-controls')) return;
       suppressClick = false;
       drag = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, start: target, moved: false };
     }
@@ -192,6 +209,7 @@ function Projects(): JSX.Element {
     function handleClick(event: MouseEvent) {
       if (suppressClick && event.detail > 0) return;
       if (!(event.target instanceof Element)) return;
+      if (event.target.closest('.projects-stage-controls')) return;
       const phone = event.target.closest<HTMLButtonElement>('.projects-phone');
       if (phone) selectSlot(Number(phone.dataset.slot));
     }
@@ -222,9 +240,20 @@ function Projects(): JSX.Element {
   useEffect(() => {
     const stage = stageRef.current;
     if (stage?.contains(document.activeElement)) {
-      stage.querySelector<HTMLElement>('[aria-selected="true"]')?.focus({ preventScroll: true });
+      const activeEl = document.activeElement;
+      if (activeEl instanceof HTMLElement && activeEl.classList.contains('projects-phone')) {
+        stage.querySelector<HTMLElement>('[aria-selected="true"]')?.focus({ preventScroll: true });
+      }
     }
   }, [activeSlot]);
+
+  function handleSelectRepo(repoIndex: number) {
+    const firstSlot = repoIndex;
+    const secondSlot = repoIndex + repos.length;
+    const d1 = Math.abs(distanceAroundRail(firstSlot, activeSlot));
+    const d2 = Math.abs(distanceAroundRail(secondSlot, activeSlot));
+    selectSlotRef.current(d1 <= d2 ? firstSlot : secondSlot);
+  }
 
   return (
     <section id="projects" className="projects-section" aria-labelledby="projects-heading">
@@ -248,13 +277,10 @@ function Projects(): JSX.Element {
             <p>{project.rationale.replace(/^\[[^\]]+\]\s*/, '')}</p>
             <div className="projects-actions">
               {project.previewUrl && (
-                <a href={project.previewUrl} target="_blank" rel="noopener noreferrer">
+                <a className="projects-primary-link" href={project.previewUrl} target="_blank" rel="noopener noreferrer">
                   体验演示 <LaunchIcon />
                 </a>
               )}
-              <a href={project.url} target="_blank" rel="noopener noreferrer">
-                <GitHubIcon /> 查看源码
-              </a>
               {project.prdUrl && (
                 <button
                   className="projects-prd-button"
@@ -265,43 +291,94 @@ function Projects(): JSX.Element {
                   <DescriptionOutlinedIcon /> 查看 PRD
                 </button>
               )}
+              <a href={project.url} target="_blank" rel="noopener noreferrer">
+                <GitHubIcon /> 查看源码
+              </a>
             </div>
           </div>
         </div>
 
         <div className="projects-stage" ref={stageRef} onDragStart={(event) => event.preventDefault()}>
           <div className="projects-rail" role="tablist" aria-label="项目手机预览" aria-orientation="horizontal">
-            {railProjects.map((item, slot) => (
-              <button
-                key={slot}
-                id={`project-preview-${slot}`}
-                className="projects-phone"
-                data-slot={slot}
-                type="button"
-                role="tab"
-                aria-label={item.displayName}
-                aria-controls="projects-description"
-                aria-selected={slot === activeSlot}
-                tabIndex={slot === activeSlot ? 0 : -1}
-              >
-                {item.image ? (
-                  <img
-                    src={`${import.meta.env.BASE_URL}${item.image.replace(/^\//, '')}`}
-                    alt={item.imageAlt ?? ''}
-                    width={828}
-                    height={1472}
-                    loading="lazy"
-                    draggable={false}
-                  />
-                ) : (
-                  <span className="projects-phone-cover" style={{ background: item.gradient }}>
-                    <span aria-hidden="true">{item.icon}</span>
-                    <strong>{item.displayName}</strong>
-                  </span>
-                )}
-              </button>
-            ))}
+            {railProjects.map((item, slot) => {
+              const showImage = Boolean(item.image) && !failedImages[item.name];
+              const imageSrc = item.image
+                ? item.image.startsWith('./') || item.image.startsWith('data:') || item.image.startsWith('http') || item.image.startsWith('/src/') || item.image.startsWith('/assets/')
+                  ? item.image
+                  : `${import.meta.env.BASE_URL}${item.image.replace(/^\//, '')}`
+                : '';
+              return (
+                <button
+                  key={slot}
+                  id={`project-preview-${slot}`}
+                  className="projects-phone"
+                  data-slot={slot}
+                  type="button"
+                  role="tab"
+                  aria-label={item.displayName}
+                  aria-controls="projects-description"
+                  aria-selected={slot === activeSlot}
+                  tabIndex={slot === activeSlot ? 0 : -1}
+                >
+                  {showImage ? (
+                    <img
+                      src={imageSrc}
+                      alt={item.imageAlt ?? item.displayName}
+                      width={828}
+                      height={1472}
+                      loading="lazy"
+                      draggable={false}
+                      onError={() => setFailedImages((prev) => ({ ...prev, [item.name]: true }))}
+                    />
+                  ) : (
+                    <span className="projects-phone-cover" style={{ background: item.gradient }}>
+                      <span aria-hidden="true">{item.icon}</span>
+                      <strong>{item.displayName}</strong>
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           </div>
+
+          <div className="projects-stage-controls">
+            <button
+              type="button"
+              className="projects-nav-btn"
+              aria-label="上一个项目"
+              onClick={() => stepSlotRef.current(-1)}
+            >
+              <ChevronLeftIcon fontSize="small" />
+            </button>
+            <div className="projects-switcher" role="group" aria-label="切换展示项目">
+              {repos.map((repo, idx) => {
+                const shortName = repo.displayName.split(' · ')[0];
+                const isActive = idx === activeRepoIndex;
+                return (
+                  <button
+                    key={repo.name}
+                    type="button"
+                    className={`projects-switch-tab${isActive ? ' is-active' : ''}`}
+                    aria-pressed={isActive}
+                    onClick={() => handleSelectRepo(idx)}
+                  >
+                    {shortName}
+                  </button>
+                );
+              })}
+            </div>
+            <button
+              type="button"
+              className="projects-nav-btn"
+              aria-label="下一个项目"
+              onClick={() => stepSlotRef.current(1)}
+            >
+              <ChevronRightIcon fontSize="small" />
+            </button>
+          </div>
+          <p className="projects-stage-hint tabular-nums">
+            {activeRepoIndex + 1} / {repos.length} · 支持滚轮、拖拽或点击上方标签切换
+          </p>
         </div>
       </div>
 
