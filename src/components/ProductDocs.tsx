@@ -76,8 +76,8 @@ function ProductDocs(): JSX.Element {
     <section id="documents" className="docs-shelf-section" aria-labelledby="documents-heading">
       <div className="docs-shelf-top">
         <div>
-          <h2 id="documents-heading">PRD 与竞品调研书架</h2>
-          <p className="docs-shelf-subtitle">点击书架上的任意书脊即可抽出一本查看摘要，再翻开阅读完整 PDF 原件</p>
+          <h2 id="documents-heading">产品文档与竞品调研</h2>
+          <p className="docs-shelf-subtitle">选择书脊查看摘要，打开或下载完整 PDF。</p>
         </div>
 
         <div className="docs-filter-bar" role="group" aria-label="文档类别筛选">
@@ -103,6 +103,15 @@ function ProductDocs(): JSX.Element {
         </div>
       </div>
 
+      <div className="mobile-docs">
+        {productDocuments.filter(doc => filter === 'all' || doc.category === filter).map(doc => (
+          <article key={doc.id}>
+            <h3>{doc.title}</h3><p>{doc.summary}</p>
+            <a href={doc.url} target="_blank" rel="noreferrer">打开 PDF ↗</a>
+            <a href={doc.url} download={doc.fileName}>下载 · {doc.fileSize}</a>
+          </article>
+        ))}
+      </div>
       <div className="docs-stage">
         {/* Left: Bookshelf with Spines Side-by-Side */}
         <div className="shelf-bay">

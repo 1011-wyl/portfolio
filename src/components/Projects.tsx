@@ -5,6 +5,7 @@ import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
 import GitHubIcon from '@mui/icons-material/GitHub';
 import LaunchIcon from '@mui/icons-material/Launch';
+import { productCases } from '../data/profile';
 import { repos } from '../data/repos';
 import type { Repo } from '../data/repos';
 import './Projects.css';
@@ -39,6 +40,7 @@ function Projects(): JSX.Element {
 
   const activeRepoIndex = activeSlot % repos.length;
   const project = railProjects[activeSlot];
+  const study = productCases.find(item => item.id === project.name.toLowerCase());
   const [title, subtitle] = project.displayName.split(' · ');
   const activeDocument = prdDialog?.selected ?? 'prd';
   const hasResearch = Boolean(prdDialog?.project.researchUrl);
@@ -56,7 +58,6 @@ function Projects(): JSX.Element {
     const stage = element;
 
     const phones = Array.from(stage.querySelectorAll<HTMLButtonElement>('.projects-phone'));
-    const desktop = window.matchMedia('(min-width: 1024px)');
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let position = 0;
     let target = 0;
@@ -116,44 +117,12 @@ function Projects(): JSX.Element {
 
     function handleWheel(event: WheelEvent) {
       if (event.ctrlKey || event.metaKey) return;
-      const horizontal = Math.abs(event.deltaX) > Math.abs(event.deltaY);
-      if (!horizontal && !desktop.matches) return;
-
-      const axisDelta = horizontal ? event.deltaX : event.deltaY;
-      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? stage.clientHeight : 1;
-      let pixels = axisDelta * unit;
-      if (!pixels) return;
-
-      if (!horizontal) {
-        // Let the page scroll past either end of the showcase.
-        const current = wrap(Math.round(target), repos.length);
-        if ((pixels > 0 && current === repos.length - 1) || (pixels < 0 && current === 0)) return;
-        const bounds = stage.getBoundingClientRect();
-        if (bounds.top > window.innerHeight * 0.28 || bounds.bottom < window.innerHeight * 0.72) return;
-
-        // Let the surrounding page finish entering the display before the wheel turns the phones.
-        const gap = pixels > 0 ? Math.max(0, bounds.top) : Math.min(0, bounds.bottom - window.innerHeight);
-        if (Math.abs(gap) > 1) {
-          const pageDelta = Math.sign(gap) * Math.min(Math.abs(gap), Math.abs(pixels));
-          event.preventDefault();
-          window.scrollBy({ top: pageDelta, behavior: 'instant' });
-          pixels -= pageDelta;
-        }
-      }
-      if (!pixels) return;
-
+      if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
       event.preventDefault();
-      let next = target + pixels / wheelPixelsPerProject;
-      if (!horizontal) {
-        const first = Math.floor(Math.round(target) / repos.length) * repos.length;
-        next = Math.max(first, Math.min(next, first + repos.length - 1));
-      }
-      moveTo(next);
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? stage.clientWidth : 1;
+      moveTo(target + event.deltaX * unit / wheelPixelsPerProject);
       window.clearTimeout(wheelTimer);
-      wheelTimer = window.setTimeout(() => {
-        const snap = horizontal ? Math.round : pixels > 0 ? Math.ceil : Math.floor;
-        moveTo(snap(target));
-      }, wheelSettleDelay);
+      wheelTimer = window.setTimeout(() => moveTo(Math.round(target)), wheelSettleDelay);
     }
 
     function selectSlot(slot: number) {
@@ -258,7 +227,7 @@ function Projects(): JSX.Element {
   return (
     <section id="projects" className="projects-section" aria-labelledby="projects-heading">
       <div className="projects-showcase">
-        <div className="projects-sidebar">
+        <div className="projects-sidebar" key={project.name}>
           <div className="projects-header">
             <h2 id="projects-heading">项目展示</h2>
             <span aria-hidden="true">/</span>
@@ -273,8 +242,11 @@ function Projects(): JSX.Element {
             aria-live="polite"
           >
             <p className="projects-meta">{subtitle ?? project.language}</p>
-            <p>{project.description}</p>
+            {study && <p className="project-role">{study.role} · {study.period}</p>}
+            <p>{study?.problem ?? project.description}</p>
             <p>{project.rationale.replace(/^\[[^\]]+\]\s*/, '')}</p>
+            {project.finding && <p className="project-finding">{project.finding}</p>}
+            {project.demoTask && <p className="demo-note">{project.demoTask}</p>}
             <div className="projects-actions">
               {project.previewUrl && (
                 <a className="projects-primary-link" href={project.previewUrl} target="_blank" rel="noopener noreferrer">
@@ -377,10 +349,17 @@ function Projects(): JSX.Element {
             </button>
           </div>
           <p className="projects-stage-hint tabular-nums">
-            {activeRepoIndex + 1} / {repos.length} · 支持滚轮、拖拽或点击上方标签切换
+            {activeRepoIndex + 1} / {repos.length} · 左右滑动或点击标签切换
           </p>
         </div>
       </div>
+      {study && (
+        <details className="study" key={study.id} id={`case-${study.id}`}>
+          <summary>{title} 的方案取舍与验证</summary>
+          {study.decisions.map(item=><p key={item.title}><b>{item.title}</b>{item.detail}</p>)}
+          <p><b>交付与测试</b>{study.delivery}</p>
+        </details>
+      )}
 
       <Dialog
         open={prdDialog?.open ?? false}

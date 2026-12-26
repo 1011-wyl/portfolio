@@ -39,7 +39,7 @@ function Contact({ onOpenResume }: ContactProps): JSX.Element {
             联系我
           </Typography>
           <Typography variant="body1" sx={{ color: 'text.secondary', maxWidth: 420, mx: 'auto', mb: 4, fontSize: '0.9rem', lineHeight: 1.75 }}>
-            {githubUser.jobTarget} · 欢迎交流产品岗位或项目细节
+            2027 届校招 · 期待交流 AI 产品机会
           </Typography>
           <Box
             className="scroll-elastic"

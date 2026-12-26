@@ -528,3 +528,18 @@
     transition: none;
   }
 }
+.mobile-docs {display:none}
+@media (min-width:1041px) {
+  .docs-stage {grid-template-columns:minmax(376px, .78fr) minmax(0,1.22fr)}
+  .book-desk-content {grid-template-columns: 176px minmax(0,1fr);gap:22px}
+}
+@media (max-width:1040px) {
+  #documents .docs-stage {display:none}
+  .mobile-docs {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:18px}
+  .mobile-docs article {padding:16px 0 0;border-top:1px solid var(--line)}
+  .mobile-docs h3 {font-weight:600}
+  .mobile-docs p {font-size:14px;color:#bdcada;line-height:1.7;margin:6px 0}
+  .mobile-docs a {display:inline-flex;padding:8px 0;color:var(--accent);font-size:14px;margin-right:20px}
+  .docs-filter-btn {padding-inline:8px;gap:4px;font-size:12px}
+  .docs-shelf-subtitle {display:none}
+}

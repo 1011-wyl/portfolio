@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import CanvasBackground from './components/CanvasBackground';
+import Timeline from './components/Timeline';
+import About from './components/About';
+import './components/Profile.css';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import Projects from './components/Projects';
 import ProductDocs from './components/ProductDocs';
-import WhyMe from './components/WhyMe';
+import Workflow from './components/WhyMe';
 import AiChat from './components/AiChat';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
@@ -15,14 +17,15 @@ function App() {
 
   return (
     <>
-      <CanvasBackground />
       <div style={{ position: 'relative', zIndex: 1 }}>
         <Navbar onOpenResume={() => setResumeOpen(true)} />
         <main>
           <Hero onOpenResume={() => setResumeOpen(true)} />
+          <div id="whyme"><Timeline /></div>
           <Projects />
+          <Workflow />
           <ProductDocs />
-          <WhyMe />
+          <About />
           <AiChat />
           <Contact onOpenResume={() => setResumeOpen(true)} />
         </main>

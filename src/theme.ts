@@ -29,7 +29,7 @@ const theme = responsiveFontSizes(
       divider: 'rgba(143, 164, 184, 0.08)',
     },
     typography: {
-      fontFamily: '"Inter", "system-ui", "-apple-system", "sans-serif"',
+      fontFamily: '"Inter", "PingFang SC", "Microsoft YaHei", "system-ui", "-apple-system", "sans-serif"',
       h1: { fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1.1 },
       h2: { fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.2 },
       h3: { fontWeight: 600, lineHeight: 1.3 },

@@ -9,9 +9,9 @@ interface ResumeModalProps {
 
 function ResumeModal({ open, onClose }: ResumeModalProps): JSX.Element {
   const resumePreviews = ['resume-preview.png', 'resume-preview-2.png'].map(
-    (file) => `${import.meta.env.BASE_URL}${file}`,
+    (file) => `${import.meta.env.BASE_URL}${file}?v=1226`,
   );
-  const resumePdfUrl = `${import.meta.env.BASE_URL}resume.pdf`;
+  const resumePdfUrl = `${import.meta.env.BASE_URL}resume.pdf?v=1226`;
   const isIOS = typeof navigator !== 'undefined' && /iPad|iPhone|iPod/.test(navigator.userAgent);
 
   const handleDownload = async () => {
@@ -28,7 +28,7 @@ function ResumeModal({ open, onClose }: ResumeModalProps): JSX.Element {
       const blobUrl = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = blobUrl;
-      a.download = '吴焰玲-求职AI产品经理-集美大学.pdf';
+      a.download = '吴焰玲-2027届AI产品经理-校招简历.pdf';
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -49,11 +49,12 @@ function ResumeModal({ open, onClose }: ResumeModalProps): JSX.Element {
         sx={{
           position: 'relative',
           width: '94vw',
-          maxWidth: 560,
-          height: { xs: '82vh', sm: '80vh' },
+          maxWidth: 840,
+          height: { xs: '88dvh', sm: '91dvh' },
           backgroundColor: '#111316',
           borderRadius: 3,
           border: '1px solid rgba(143,164,184,0.18)',
+          outline: 0,
           boxShadow: '0 24px 64px rgba(0,0,0,0.75)',
           display: 'flex',
           flexDirection: 'column',
@@ -108,8 +109,8 @@ function ResumeModal({ open, onClose }: ResumeModalProps): JSX.Element {
             backgroundColor: '#171a1e',
           }}
         >
-          <Typography sx={{ fontSize: '0.75rem', color: '#9aa7b4' }}>
-            {isIOS ? '点击下载在新标签页打开 PDF' : '支持直接下载 PDF 原件'}
+          <Typography component="a" href={resumePdfUrl} target="_blank" rel="noreferrer" sx={{ fontSize: '0.8rem', color: '#bcd5f1', textDecoration:'underline' }}>
+            打开 PDF 原件
           </Typography>
           <Button
             variant="contained"

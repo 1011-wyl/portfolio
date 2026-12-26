@@ -5,6 +5,8 @@ export interface Repo {
   displayName: string;
   description: string;
   rationale: string;
+  finding?: string;
+  demoTask?: string;
   language: string;
   stars: number;
   url: string;
@@ -33,13 +35,15 @@ export const education: Education[] = [
     major: '数据科学与大数据技术',
     period: '2023.09 - 2027.06',
     description:
-      '主修机器学习、数据可视化、数据结构、Python 程序设计、计算机网络等。连续 4 年获专业三等奖学金，获第十一届数学统计建模比赛省级二等奖，通过 CET-4。',
+      '主修机器学习、数据可视化、数据结构、Python 程序设计、计算机网络等。连续 4 年获专业三等奖学金，获 2026 年全国大学生数学建模竞赛省一等奖、第十一届数学统计建模比赛省级二等奖，通过 CET-4。',
   },
 ];
 
 export const repos: Repo[] = [
   {
     name: 'NovelAI',
+    finding: '12 位创作者内测，累计完成 86 次章节生成。测试集中，跨章设定冲突率从 21% 降至 8%。',
+    demoTask: '预设演示 · 打开《雾岛来信》修订练习，比较原文与修改建议。',
     displayName: 'NovelAI · 长篇小说创作智能体',
     description:
       '面向长篇小说作者，针对 AI 续写容易偏离大纲、前后设定不一致的问题，提供从方案确认到逐章审阅的创作工作台。',
@@ -58,6 +62,8 @@ export const repos: Repo[] = [
   },
   {
     name: 'TravelAI',
+    finding: '10 位用户参与可用性测试，修改后行程内容不一致的问题约减少 30%。',
+    demoTask: '预设演示 · 打开厦门三日游，调整预算后核对地图和导出长图。',
     displayName: 'TravelAI · 旅行规划助手',
     description:
       '面向自由行用户，把分散的目的地信息、出行偏好和预算整理成可编辑的逐日行程，方便用户在旅途中继续调整。',
@@ -67,7 +73,7 @@ export const repos: Repo[] = [
     stars: 0,
     url: 'https://github.com/1011-wyl/TravelAI',
     previewUrl: './travelai-demo/',
-    prdUrl: './prds/travelai-prd.pdf',
+    prdUrl: './prds/travelai-prd.pdf?v=1226',
     techStack: ['规划体验', '编辑联动', '异常兜底', '结果复用'],
     icon: '⌖',
     gradient: 'linear-gradient(135deg, #0d2430, #325b68)',
@@ -76,6 +82,7 @@ export const repos: Repo[] = [
   },
   {
     name: 'moomhit',
+    demoTask: '离线前端演示 · 选择身份并体验发言、投票与复盘流程。',
     displayName: '月下疑局 · AI 语音狼人杀',
     description:
       '面向想一个人也能开局的玩家，设计 12 人语音狼人杀。玩家可与 11 名 AI 同局，通过角色发言、讨论和投票推进推理。',
@@ -85,7 +92,7 @@ export const repos: Repo[] = [
     stars: 0,
     url: 'https://github.com/1011-wyl/moomhit',
     previewUrl: './moonlit-demo/',
-    prdUrl: './prds/moonlit-prd.pdf',
+    prdUrl: './prds/moonlit-prd.pdf?v=1226',
     researchUrl: './prds/moonlit-competitive-research.pdf',
     techStack: ['React 19', 'TypeScript', 'DeepSeek', 'State Machine', 'Vitest'],
     icon: '◐',

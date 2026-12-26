@@ -10,9 +10,11 @@ interface NavbarProps {
 }
 
 const NAV_LINKS = [
+  { label: '实习经历', href: '#timeline' },
   { label: '项目展示', href: '#projects' },
+  { label: '工作流', href: '#workflow' },
   { label: '文档书架', href: '#documents' },
-  { label: '实习案例', href: '#timeline' },
+  { label: '个人优势', href: '#about' },
   { label: '项目问答', href: '#ai-chat' },
   { label: '联系我', href: '#contact' },
 ];
@@ -29,12 +31,12 @@ function Navbar({ onOpenResume }: NavbarProps): JSX.Element {
           top: 0,
           zIndex: 40,
           height: 60,
-          px: { xs: 2, sm: 4 },
+          px: { xs: '18px', sm: '28px', lg: 'max(6%, (100% - 1160px) / 2)' },
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: { xs: 2, md: 4 },
-          backgroundColor: 'rgba(10, 10, 10, 0.82)',
+          backgroundColor: 'rgba(9, 14, 21, 0.9)',
           backdropFilter: 'blur(14px)',
           WebkitBackdropFilter: 'blur(14px)',
           borderBottom: '1px solid rgba(143, 164, 184, 0.12)',
@@ -65,7 +67,7 @@ function Navbar({ onOpenResume }: NavbarProps): JSX.Element {
           sx={{
             display: { xs: 'none', md: 'flex' },
             alignItems: 'center',
-            gap: 4,
+            gap: { md: 2.2, lg: 3.6 },
           }}
         >
           {NAV_LINKS.map((link) => (
@@ -74,7 +76,7 @@ function Navbar({ onOpenResume }: NavbarProps): JSX.Element {
               component="a"
               href={link.href}
               sx={{
-                color: '#bdb8ae',
+                color: '#c1cddd',
                 fontSize: '0.875rem',
                 fontWeight: 500,
                 textDecoration: 'none',
@@ -110,7 +112,7 @@ function Navbar({ onOpenResume }: NavbarProps): JSX.Element {
               fontFamily: 'inherit',
               whiteSpace: 'nowrap',
               flexShrink: 0,
-              bgcolor: '#a8becf',
+              bgcolor: '#a5cef9',
               color: '#0a0a0a',
               borderRadius: '8px',
               boxShadow: 'none',
